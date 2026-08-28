@@ -1,0 +1,43 @@
+CREATE DATABASE IF NOT EXISTS digital_wallet_db;
+USE digital_wallet_db;
+
+-- 1. Users Table
+CREATE TABLE Users (
+    UserId INT AUTO_INCREMENT PRIMARY KEY,
+    Username VARCHAR(50) NOT NULL UNIQUE,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    PasswordHash VARCHAR(255) NOT NULL,
+    Role VARCHAR(20) NOT NULL DEFAULT 'User',
+    CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Wallets Table
+CREATE TABLE Wallets (
+    WalletId INT AUTO_INCREMENT PRIMARY KEY,
+    UserId INT NOT NULL UNIQUE,
+    Balance DECIMAL(18, 4) NOT NULL DEFAULT 0.0000,
+    Currency VARCHAR(10) NOT NULL DEFAULT 'PKR',
+    CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE
+);
+
+-- 3. Transactions Table
+CREATE TABLE Transactions (
+    TransactionId INT AUTO_INCREMENT PRIMARY KEY,
+    SenderWalletId INT NULL,
+    ReceiverWalletId INT NULL,
+    Amount DECIMAL(18, 4) NOT NULL,
+    TransactionType VARCHAR(20) NOT NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Completed',
+    CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (SenderWalletId) REFERENCES Wallets(WalletId),
+    FOREIGN KEY (ReceiverWalletId) REFERENCES Wallets(WalletId)
+);
+
+-- 4. AuditLogs Table
+CREATE TABLE AuditLogs (
+    LogId INT AUTO_INCREMENT PRIMARY KEY,
+    Action VARCHAR(100) NOT NULL,
+    Details VARCHAR(500) NOT NULL,
+    Timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);
